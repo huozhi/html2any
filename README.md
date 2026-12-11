@@ -16,9 +16,9 @@ But I also want to render the whole html easily rather than parse it manually.
 
 html2any provides the following APIs:
 
-- `AST(Object) parse(String source)`
-- `void transform(AST ast, function rule)`
-- `void html2any(html, function rule)`
+- `parse(source)` returns the top-level AST nodes as an array.
+- `transform(ast, rule)` returns the transformed value for an AST node.
+- `html2any(html, rule)` parses the HTML and transforms its first top-level node.
 
 - parse
 > Build an AST from HTML/XML source.
@@ -38,28 +38,22 @@ npm i -S html2any
 ```js
 import html2any, { parse, transform } from 'html2any'
 
-const html = escapeHTMLEntity(`<div>123</div>`)
-
+const html = '<div><strong>Hello</strong></div>'
 const ast = parse(html)[0]
 
 function rule(node, children) {
-  if (typeof node === 'string') {
-    return node
-  } else {
-    return <div>{node}</div>
-  }
+  return typeof node === 'string' ? node : { tag: node.name, children: children ?? [] }
 }
 
-const vdom = transform(ast, rule)
-// JSX vdom form of html
-// { type: 'div', props: {...}, children: '...' }
+const rendered = transform(ast, rule)
+// { tag: 'div', children: [{ tag: 'strong', children: ['Hello'] }] }
 
 ```
 
 Or you can just call html2any directly
 
 ```js
-const vdom = html2any(html, rule)
+const renderedDirectly = html2any(html, rule)
 ```
 
 ### Streaming parser: `html2any/stream`
